@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Media extends Model
+{
+    use HasFactory;
+
+    protected $table = 'medias'; // <--- add this
+
+    protected $fillable = [
+        'name', 'path', 'mime_type', 'size', 'type', 'user_id'
+    ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    // Accessor for storage URL
+    public function getUrlAttribute()
+    {
+        return \Storage::url($this->path);
+    }
+}
