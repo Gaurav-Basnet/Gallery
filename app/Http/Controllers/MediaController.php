@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Media;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class MediaController extends Controller
 {
@@ -113,14 +114,81 @@ class MediaController extends Controller
 
     public function getUserMedia(Request $request)
     {
-        // Fetch media uploaded by the currently logged-in user
-        $userId = Auth::id();
-        $medias = Media::where('user_id', $userId)
-            ->orderBy('created_at', 'desc')
-            ->get();
+        $query = $request->input('query');
+        $filter = $request->input('filter');
+        $year = $request->input('year');
 
-        return view('maingallery', compact('medias'));
+        $medias = Media::where('user_id', auth()->id())
+            ->when($query, function ($q) use ($query) {
+                $q->where('name', 'like', '%' . $query . '%');
+            })
+            ->when($filter, function ($q) use ($filter) {
+                if ($filter === 'image') {
+                    $q->where('type', 'image');
+                } elseif ($filter === 'video') {
+                    $q->where('type', 'video');
+                }
+            })
+            ->when($year, function ($q) use ($year) {
+                $q->whereYear('created_at', $year);
+            })
+            ->orderBy('created_at', 'desc')
+            ->paginate(15)
+            ->withQueryString();
+
+        // Correct counts (filtered by user_id as well for accuracy)
+        $totalImages = Media::where('user_id', auth()->id())->where('type', 'like', 'image%')->count();
+        $totalVideos = Media::where('user_id', auth()->id())->where('type', 'like', 'video%')->count();
+        $totalMedia = Media::where('user_id', auth()->id())->count();
+
+        if ($request->ajax()) {
+            return response()->json([
+                'html' => view('partials.media-cards', compact('medias'))->render(),
+                'pagination' => (string) $medias->links()
+            ]);
+        }
+
+        return view('maingallery', compact('medias', 'totalImages', 'totalVideos', 'totalMedia', 'year'));
     }
+
+
+
+    // MediaController.php
+    public function destroy($id)
+    {
+        $media = Media::findOrFail($id);
+
+        if (Storage::exists('public/' . $media->path)) {
+            Storage::delete('public/' . $media->path);
+        }
+
+        $media->delete();
+
+        return redirect()->back()->with('success', 'File deleted successfully.');
+    }
+
+
+
+    // Update file name
+    public function update(Request $request, $id)
+    {
+        // Validate the input
+        $request->validate([
+            'name' => 'required|string|max:255',
+        ]);
+
+        // Find the media record
+        $media = Media::findOrFail($id);
+
+        // Update the name
+        $media->name = $request->name;
+        $media->save();
+
+        // Redirect back with success message
+        return redirect()->back()->with('success', 'File name updated successfully!');
+    }
+
+
 }
 
 

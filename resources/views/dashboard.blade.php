@@ -64,6 +64,7 @@
                 opacity: 0;
                 transform: translateY(-10px) scale(0.95);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0) scale(1);
@@ -75,6 +76,7 @@
                 opacity: 1;
                 transform: translateY(0) scale(1);
             }
+
             to {
                 opacity: 0;
                 transform: translateY(-10px) scale(0.95);
@@ -85,7 +87,7 @@
         .preload * {
             transition: none !important;
         }
-        
+
         /* Mobile bottom navigation */
         .bottom-nav {
             position: fixed;
@@ -95,7 +97,7 @@
             z-index: 50;
         }
     </style>
-      @livewireStyles
+    @livewireStyles
 </head>
 
 <body class="bg-indigo-50 font-sans preload">
@@ -111,7 +113,7 @@
                 <div class="flex flex-col flex-grow px-4 py-4 overflow-y-auto sidebar-scroll">
                     <nav class="flex-1 space-y-1">
 
-                    
+
                         <!-- View -->
                         <a href="/dashboard"
                             class="flex items-center px-4 py-2 text-indigo-200 hover:bg-indigo-700 hover:text-white rounded-md group transition-all duration-200">
@@ -165,15 +167,15 @@
                 </div>
                 <div class="flex flex-col flex-grow px-4 py-4 overflow-y-auto sidebar-scroll">
                     <nav class="flex-1 space-y-1">
-                        
-                        
+
+
                         <!-- View -->
                         <a href="/dashboard"
                             class="flex items-center px-4 py-2 text-indigo-200 hover:bg-indigo-700 hover:text-white rounded-md group transition-all duration-200">
                             <i class="fas fa-eye mr-3 transition-transform duration-200 group-hover:scale-110"></i>
                             View All
                         </a>
-                        
+
                         <!-- Upload -->
                         <a href="/uploading"
                             class="flex items-center px-4 py-2 text-indigo-200 hover:bg-indigo-700 hover:text-white rounded-md group transition-all duration-200">
@@ -243,7 +245,8 @@
                                 </div>
                             </a>
                             <div class="px-4 py-2 bg-indigo-50">
-                                <a href="#" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">View all notifications</a>
+                                <a href="#" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">View all
+                                    notifications</a>
                             </div>
                         </div>
                     </div>
@@ -262,35 +265,38 @@
                                 class="block px-4 py-2 text-sm text-indigo-700 hover:bg-indigo-50 transition-colors duration-150">Profile</a>
                             <a href="#"
                                 class="block px-4 py-2 text-sm text-indigo-700 hover:bg-indigo-50 transition-colors duration-150">Settings</a>
-                            <a href="#"
-                                class="block px-4 py-2 text-sm text-indigo-700 hover:bg-indigo-50 transition-colors duration-150">Sign out</a>
+                            <button id="signOutBtn"
+                                class=" w-full text-start block px-4 py-2 text-sm text-indigo-700 hover:bg-indigo-50 transition-colors duration-150">
+                                Sign out
+                            </button>
                         </div>
                     </div>
                 </div>
             </header>
 
             <!-- Main content area -->
-            <main class="flex-1 overflow-y-auto p-4 pb-16 md:pb-4">
+            <main class="flex-1 overflow-y-auto p-0 md:p-4 pb-16 md:pb-4">
                 @yield('content')
             </main>
-            
+
             <!-- Mobile bottom navigation -->
             <div class="md:hidden bottom-nav bg-white border-t border-indigo-200 shadow-lg">
                 <div class="flex justify-around items-center h-16">
-                 <a href="/dashboard" class="flex flex-col items-center justify-center text-indigo-600 p-2">
+                    <a href="/dashboard" class="flex flex-col items-center justify-center text-indigo-600 p-2">
                         <i class="fas fa-eye text-lg"></i>
                         <span class="text-xs mt-1">View</span>
-                    </a>    
-                <a href="/uploading" class="flex flex-col items-center justify-center text-indigo-600 p-2">
+                    </a>
+                    <a href="/uploading" class="flex flex-col items-center justify-center text-indigo-600 p-2">
                         <i class="fas fa-upload text-lg"></i>
                         <span class="text-xs mt-1">Upload</span>
                     </a>
-                   
+
                     <a href="#" class="flex flex-col items-center justify-center text-indigo-600 p-2">
                         <i class="fas fa-search text-lg"></i>
                         <span class="text-xs mt-1">Search</span>
                     </a>
-                    <a href="#" class="flex flex-col items-center justify-center text-indigo-600 p-2" id="mobile-profile-button">
+                    <a href="#" class="flex flex-col items-center justify-center text-indigo-600 p-2"
+                        id="mobile-profile-button">
                         <i class="fas fa-user text-lg"></i>
                         <span class="text-xs mt-1">Profile</span>
                     </a>
@@ -298,17 +304,68 @@
             </div>
         </div>
     </div>
+    <!-- Sign Out Button -->
+    <button id="signOutBtn"
+        class="block px-4 py-2 text-sm text-indigo-700 hover:bg-indigo-50 transition-colors duration-150">
+        Sign out
+    </button>
+
+    <!-- Modal -->
+    <div id="signOutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+        <div class="bg-white rounded-xl shadow-lg w-96 mx-4 p-6">
+            <h2 class="text-lg font-semibold text-gray-800 mb-4">Confirm Sign Out</h2>
+            <p class="text-gray-600 mb-6">Are you sure you want to sign out?</p>
+
+            <div class="flex justify-end gap-3">
+                <button id="cancelBtn"
+                    class="px-4 py-2 rounded-xl bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors">
+                    Cancel
+                </button>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit"
+                        class="px-4 py-2 rounded-xl bg-red-600 text-white hover:bg-red-700 transition-colors">
+                        Sign Out
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('signOutModal');
+        const btn = document.getElementById('signOutBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+
+        // Open modal
+        btn.addEventListener('click', () => {
+            modal.classList.remove('hidden');
+        });
+
+        // Close modal
+        cancelBtn.addEventListener('click', () => {
+            modal.classList.add('hidden');
+        });
+
+        // Close modal on clicking outside the modal content
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.add('hidden');
+            }
+        });
+    </script>
+
     @livewireScripts
-    
+
 
 
     <script>
-        
+
         // Wait for DOM to be fully loaded
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             // Remove preload class to enable transitions
             document.body.classList.remove('preload');
-            
+
             // Initialize UI components
             initMobileSidebar();
             initDropdowns();
@@ -321,24 +378,24 @@
             const mobileSidebar = document.getElementById('mobile-sidebar');
             const sidebarOverlay = document.getElementById('sidebar-overlay');
             const sidebarContent = document.getElementById('sidebar-content');
-            
+
             let isSidebarOpen = false;
             let isAnimating = false;
 
             function openMobileSidebar() {
                 if (isSidebarOpen || isAnimating) return;
-                
+
                 isAnimating = true;
                 mobileSidebar.classList.remove('hidden');
-                
+
                 // Force reflow to ensure animation plays
                 void mobileSidebar.offsetWidth;
-                
+
                 sidebarOverlay.classList.add('opacity-100');
                 sidebarOverlay.classList.remove('opacity-0');
                 sidebarContent.classList.add('translate-x-0');
                 sidebarContent.classList.remove('-translate-x-full');
-                
+
                 setTimeout(() => {
                     isSidebarOpen = true;
                     isAnimating = false;
@@ -347,13 +404,13 @@
 
             function closeMobileSidebar() {
                 if (!isSidebarOpen || isAnimating) return;
-                
+
                 isAnimating = true;
                 sidebarOverlay.classList.add('opacity-0');
                 sidebarOverlay.classList.remove('opacity-100');
                 sidebarContent.classList.add('-translate-x-full');
                 sidebarContent.classList.remove('translate-x-0');
-                
+
                 setTimeout(() => {
                     mobileSidebar.classList.add('hidden');
                     isSidebarOpen = false;
@@ -367,7 +424,7 @@
             sidebarOverlay.addEventListener('click', debounce(closeMobileSidebar, 300));
 
             // Close on escape key
-            document.addEventListener('keydown', function(event) {
+            document.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape' && isSidebarOpen) {
                     closeMobileSidebar();
                 }
@@ -381,80 +438,80 @@
             const userMenuButton = document.getElementById('user-menu-button');
             const userMenu = document.getElementById('user-menu');
             const mobileProfileButton = document.getElementById('mobile-profile-button');
-            
+
             let activeDropdown = null;
-            
+
             function toggleDropdown(dropdown, button) {
                 // If clicking the same button, toggle the dropdown
                 if (activeDropdown === dropdown) {
                     hideDropdown(dropdown);
                     activeDropdown = null;
-                } 
+                }
                 // If another dropdown is open, close it first then open new one
                 else if (activeDropdown) {
                     hideDropdown(activeDropdown);
                     activeDropdown = dropdown;
                     showDropdown(dropdown);
-                } 
+                }
                 // No dropdowns open, just open this one
                 else {
                     activeDropdown = dropdown;
                     showDropdown(dropdown);
                 }
             }
-            
+
             function showDropdown(dropdown) {
                 dropdown.classList.remove('hidden');
                 dropdown.classList.add('animate-fade-in');
-                
+
                 // Remove animation class after animation completes
                 setTimeout(() => {
                     dropdown.classList.remove('animate-fade-in');
                 }, 200);
             }
-            
+
             function hideDropdown(dropdown) {
                 dropdown.classList.add('animate-fade-out');
-                
+
                 // Hide after animation completes
                 setTimeout(() => {
                     dropdown.classList.remove('animate-fade-out');
                     dropdown.classList.add('hidden');
                 }, 200);
             }
-            
+
             // Add event listeners with debouncing
             notificationButton.addEventListener('click', debounce(() => {
                 toggleDropdown(notificationMenu, notificationButton);
             }, 100));
-            
+
             userMenuButton.addEventListener('click', debounce(() => {
                 toggleDropdown(userMenu, userMenuButton);
             }, 100));
-            
+
             // Mobile profile button
             mobileProfileButton.addEventListener('click', debounce(() => {
                 toggleDropdown(userMenu, mobileProfileButton);
             }, 100));
-            
+
             // Close dropdowns when clicking outside
-            document.addEventListener('click', function(event) {
+            document.addEventListener('click', function (event) {
                 if (!activeDropdown) return;
-                
-                const isClickInside = 
-                    (notificationButton.contains(event.target)) || 
-                    (userMenuButton.contains(event.target)) || 
-                    (mobileProfileButton.contains(event.target)) || 
+
+                const isClickInside =
+                    (notificationButton.contains(event.target)) ||
+                    (userMenuButton.contains(event.target)) ||
+                    (mobileProfileButton.contains(event.target)) ||
                     (activeDropdown.contains(event.target));
-                
+
                 if (!isClickInside) {
                     hideDropdown(activeDropdown);
                     activeDropdown = null;
                 }
             });
-            
+
             // Close on escape key
-            document.addEventListener('keydown', function(event) {
+            document.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape' && activeDropdown) {
                     hideDropdown(activeDropdown);
                     activeDropdown = null;
@@ -465,7 +522,7 @@
         // Utility function to debounce clicks
         function debounce(func, wait) {
             let timeout;
-            return function() {
+            return function () {
                 const context = this;
                 const args = arguments;
                 clearTimeout(timeout);

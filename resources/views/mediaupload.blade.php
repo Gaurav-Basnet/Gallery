@@ -29,17 +29,6 @@
                     </button>
                 </div>
             </div>
-
-            <div class="mb-8">
-                <h2 class="text-lg font-semibold text-gray-800 mb-3">Selected Media</h2>
-                <div id="selectionPreview" class="preview-grid">
-                    <div class="empty-state">
-                        <i class="fas fa-images"></i>
-                        <p>No media selected</p>
-                    </div>
-                </div>
-            </div>
-
             <div class="hidden mb-8" id="progressContainer">
                 <div class="flex justify-between items-center mb-2">
                     <span class="text-sm font-medium text-gray-700">Upload Progress</span>
@@ -54,6 +43,17 @@
 
                 <div id="progressMsg" class="mt-3 text-sm flex items-center"></div>
             </div>
+            <div class="mb-8">
+                <h2 class="text-lg font-semibold text-gray-800 mb-3">Selected Media</h2>
+                <div id="selectionPreview" class="preview-grid">
+                    <div class="empty-state">
+                        <i class="fas fa-images"></i>
+                        <p>No media selected</p>
+                    </div>
+                </div>
+            </div>
+
+
         </div>
     </div>
 
