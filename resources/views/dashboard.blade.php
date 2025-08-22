@@ -4,6 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
     <title>Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -105,11 +107,12 @@
         <!-- Desktop Sidebar - Simplified -->
         <div class="hidden md:flex md:flex-shrink-0">
             <div class="flex flex-col w-[300px] bg-indigo-800 transition-all duration-300 ease-in-out">
-                <div class="flex items-center h-16 px-4 bg-indigo-900">
+            <a href="/dashboard">
+            <div class="flex items-center h-16 px-4 bg-indigo-900">
                     <img src="https://img.freepik.com/premium-vector/art-gallery-modern-logo-design-graphic-vector_633300-2003.jpg"
                         alt="dashboard" class="h-8 w-18 rounded-full mx-4">
                     <h1 class="text-white font-bold text-xl">Gallery Pro</h1>
-                </div>
+                </div></a>   
                 <div class="flex flex-col flex-grow px-4 py-4 overflow-y-auto sidebar-scroll">
                     <nav class="flex-1 space-y-1">
 
@@ -128,12 +131,7 @@
                         </a>
 
 
-                        <!-- Search -->
-                        <a href="#"
-                            class="flex items-center px-4 py-2 text-indigo-200 hover:bg-indigo-700 hover:text-white rounded-md group transition-all duration-200">
-                            <i class="fas fa-search mr-3 transition-transform duration-200 group-hover:scale-110"></i>
-                            Search
-                        </a>
+                      
                     </nav>
                 </div>
                 <div class="p-4 border-t border-indigo-700">
@@ -141,8 +139,8 @@
                         <img class="w-10 h-10 rounded-full transition-transform duration-200 hover:scale-105"
                             src="https://www.iconpacks.net/icons/2/free-user-icon-3296-thumb.png" alt="User avatar">
                         <div class="ml-3">
-                            <p class="text-sm font-medium text-white">John Doe</p>
-                            <p class="text-xs font-medium text-indigo-300">Admin</p>
+                            <p class="text-sm font-medium text-white">{{ $authUser->name }}</p>
+                            <p class="text-xs font-medium text-indigo-300">User</p>
                         </div>
                     </div>
                 </div>
@@ -184,12 +182,7 @@
                         </a>
 
 
-                        <!-- Search -->
-                        <a href="#"
-                            class="flex items-center px-4 py-2 text-indigo-200 hover:bg-indigo-700 hover:text-white rounded-md group transition-all duration-200">
-                            <i class="fas fa-search mr-3 transition-transform duration-200 group-hover:scale-110"></i>
-                            Search
-                        </a>
+                 
                     </nav>
                 </div>
                 <div class="p-4 border-t border-indigo-700">
@@ -261,10 +254,9 @@
                         <!-- Profile dropdown menu -->
                         <div class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10"
                             id="user-menu">
-                            <a href="#"
+                            <a href="/profile"
                                 class="block px-4 py-2 text-sm text-indigo-700 hover:bg-indigo-50 transition-colors duration-150">Profile</a>
-                            <a href="#"
-                                class="block px-4 py-2 text-sm text-indigo-700 hover:bg-indigo-50 transition-colors duration-150">Settings</a>
+
                             <button id="signOutBtn"
                                 class=" w-full text-start block px-4 py-2 text-sm text-indigo-700 hover:bg-indigo-50 transition-colors duration-150">
                                 Sign out
@@ -295,7 +287,7 @@
                         <i class="fas fa-search text-lg"></i>
                         <span class="text-xs mt-1">Search</span>
                     </a>
-                    <a href="#" class="flex flex-col items-center justify-center text-indigo-600 p-2"
+                    <a href="/profile" class="flex flex-col items-center justify-center text-indigo-600 p-2"
                         id="mobile-profile-button">
                         <i class="fas fa-user text-lg"></i>
                         <span class="text-xs mt-1">Profile</span>
@@ -304,11 +296,7 @@
             </div>
         </div>
     </div>
-    <!-- Sign Out Button -->
-    <button id="signOutBtn"
-        class="block px-4 py-2 text-sm text-indigo-700 hover:bg-indigo-50 transition-colors duration-150">
-        Sign out
-    </button>
+
 
     <!-- Modal -->
     <div id="signOutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
@@ -317,7 +305,7 @@
             <p class="text-gray-600 mb-6">Are you sure you want to sign out?</p>
 
             <div class="flex justify-end gap-3">
-                <button id="cancelBtn"
+                <button id="canceldelteBtn"
                     class="px-4 py-2 rounded-xl bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors">
                     Cancel
                 </button>
@@ -335,7 +323,7 @@
     <script>
         const modal = document.getElementById('signOutModal');
         const btn = document.getElementById('signOutBtn');
-        const cancelBtn = document.getElementById('cancelBtn');
+        const canceldeleteBtn = document.getElementById('canceldeleteBtn');
 
         // Open modal
         btn.addEventListener('click', () => {

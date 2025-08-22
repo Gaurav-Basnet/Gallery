@@ -7,19 +7,19 @@
         @endphp
 
         <div
-            class="media-card bg-gradient-to-br from-white to-blue-50 border border-blue-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
-            <!-- Media Preview -->
-            <div class="relative overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100 aspect-video">
+            class="media-card  bg-gradient-to-br from-white to-blue-50 border border-blue-100  overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1">
+            <!-- Media Preview Only -->
+            <div class="relative overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100 aspect-square">
                 @if($isImage)
                     <img src="{{ asset('storage/' . $media->path) }}" alt="{{ $media->name }}"
                         class="w-full h-full object-cover transition-transform duration-300 hover:scale-105 cursor-pointer"
-                        onclick="openLightbox('{{ asset('storage/' . $media->path) }}', '{{ $media->name }}', 'image', {{ $loop->index }})">
+                        onclick="openLightbox('{{ asset('storage/' . $media->path) }}', '{{ $media->name }}', '{{ $extension }}', '{{ $media->created_at->format('M j, Y h:i') }}', '{{ $media->size ? round($media->size / (1024 * 1024), 1) . 'MB' : 'N/A' }}', {{ $loop->index }}, {{ $media->id }})">
                 @elseif($isVideo)
                     <video class="w-full h-full object-cover" poster="data:image/gif,AAAA">
                         <source src="{{ asset('storage/' . $media->path) }}" type="video/mp4">
                     </video>
                     <div class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-20 cursor-pointer"
-                        onclick="openLightbox('{{ asset('storage/' . $media->path) }}', '{{ $media->name }}', 'video', {{ $loop->index }})">
+                        onclick="openLightbox('{{ asset('storage/' . $media->path) }}', '{{ $media->name }}', '{{ $extension }}', '{{ $media->created_at->format('M j, Y h:i') }}', '{{ $media->size ? round($media->size / (1024 * 1024), 1) . 'MB' : 'N/A' }}', {{ $loop->index }}, {{ $media->id }})">
                         <div
                             class="w-14 h-14 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center shadow-lg">
                             <svg class="w-6 h-6 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
@@ -28,8 +28,8 @@
                         </div>
                     </div>
                 @else
-                    <div
-                        class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200 p-6">
+                    <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200 p-6 cursor-pointer"
+                        onclick="openLightbox('{{ asset('storage/' . $media->path) }}', '{{ $media->name }}', '{{ $extension }}', '{{ $media->created_at->format('M j, Y h:i') }}', '{{ $media->size ? round($media->size / (1024 * 1024), 1) . 'MB' : 'N/A' }}', {{ $loop->index }}, {{ $media->id }})">
                         <div
                             class="w-16 h-16 bg-gradient-to-r from-gray-400 to-gray-600 rounded-2xl flex items-center justify-center mb-3">
                             <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -41,82 +41,19 @@
                         <span class="text-sm font-medium text-gray-600 uppercase">{{ $extension }}</span>
                     </div>
                 @endif
-
-                <!-- File type badge -->
-                <div
-                    class="absolute top-4 left-4 px-3 py-1 rounded-full text-xs 
-                                                                                                                                                {{ $isImage ? 'bg-blue-500/90 text-white' : ($isVideo ? 'bg-purple-500/90 text-white' : 'bg-gray-600/90 text-white') }}">
-                    {{ $isImage ? 'IMAGE' : ($isVideo ? 'VIDEO' : strtoupper($extension)) }}
-                </div>
             </div>
-            <!-- Media Info -->
-            <div class="p-5 bg-white">
-                <h3 class="font-semibold text-gray-800 text-sm truncate mb-2" title="{{ $media->name }}">
-                    {{ $media->name }}
-                </h3>
-
-                <div class="flex justify-between items-center text-xs text-gray-500 mb-3">
-                    <span class="flex items-center">
-                        <svg class="w-4 h-4 mr-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
-                            </path>
-                        </svg>
-{{ $media->created_at->format('M j, Y h:i') }}            
-</span>
-                    <span class="flex items-center">
-                        <svg class="w-4 h-4 mr-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M5 8h14M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8"></path>
-                        </svg>
-                        {{ $media->size ? round($media->size / (1024 * 1024), 1) . 'MB' : 'N/A' }}
-                    </span>
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="flex justify-around items-center gap-3 mt-3 pt-3 border-t border-gray-100">
-                    <!-- Edit -->
-                    <button onclick="openEditModal({{ $media->id }}, '{{ $media->name }}')" title="Edit"
-                        class="p-2 text-yellow-500 rounded-lg hover:bg-yellow-50 transition flex items-center justify-center">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
-                            </path>
-                        </svg>
-                    </button>
-
-
-                    <button onclick="openDeleteModal({{ $media->id }}, '{{ $media->name }}')" title="Delete"
-                        class="p-2 text-red-500 rounded-lg hover:bg-red-50 transition flex items-center justify-center">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
-                            </path>
-                        </svg>
-                    </button>
-
-                    <!-- Download -->
-                    <a href="{{ asset('storage/' . $media->path) }}" download="{{ $media->name }}" title="Download"
-                        class="p-2 text-blue-500 rounded-lg hover:bg-blue-50 transition flex items-center justify-center">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4">
-                            </path>
-                        </svg>
-                    </a>
-                </div>
-            </div>
-
         </div>
     @endforeach
 
     <!-- Lightbox Modal -->
-    <div id="lightboxModal" class="fixed inset-0 bg-black bg-opacity-90 z-50 hidden flex items-center justify-center p-4">
-        <div class="relative max-w-6xl max-h-full w-full h-full flex items-center justify-center">
+    <div id="lightboxModal" class="fixed inset-0 bg-black z-50 hidden flex items-center justify-center p-0 md:p-4">
+        <div class="relative max-w-6xl w-full h-full flex flex-col items-center justify-center">
+
             <!-- Close button -->
             <button onclick="closeLightbox()"
-                class="absolute top-4 right-4 text-white text-3xl z-50 bg-black bg-opacity-50 rounded-full w-12 h-12 flex items-center justify-center hover:bg-opacity-75 transition-all hover:scale-110 duration-300 shadow-lg">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                class="absolute top-2 right-2 md:top-4 md:right-6 text-white text-2xl md:text-3xl z-50 bg-black bg-opacity-50 rounded-full w-10 h-10 md:w-12 md:h-12 flex items-center justify-center hover:bg-opacity-75 transition-all hover:scale-110 duration-300 shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 md:h-5 md:w-5" viewBox="0 0 20 20"
+                    fill="currentColor">
                     <path fill-rule="evenodd"
                         d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
                         clip-rule="evenodd" />
@@ -125,32 +62,103 @@
 
             <!-- Prev/Next arrows -->
             <button onclick="navigateLightbox(-1)"
-                class="absolute left-4 text-white text-2xl z-50 bg-black bg-opacity-50 rounded-full w-12 h-12 flex items-center justify-center hover:bg-opacity-75 transition-all hover:scale-110 duration-300 shadow-lg">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                class="absolute top-[250px] md:top-[200px] left-2 md:left-10 text-white text-xl md:text-2xl z-50 bg-black bg-opacity-50 rounded-full w-10 h-10 md:w-12 md:h-12 flex items-center justify-center hover:bg-opacity-75 transition-all hover:scale-110 duration-300 shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                 </svg>
             </button>
             <button onclick="navigateLightbox(1)"
-                class="absolute right-4 text-white text-2xl z-50 bg-black bg-opacity-50 rounded-full w-12 h-12 flex items-center justify-center hover:bg-opacity-75 transition-all hover:scale-110 duration-300 shadow-lg">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                class="absolute top-[250px] md:top-[200px] right-2 md:right-10 text-white text-xl md:text-2xl z-50 bg-black bg-opacity-50 rounded-full w-10 h-10 md:w-12 md:h-12 flex items-center justify-center hover:bg-opacity-75 transition-all hover:scale-110 duration-300 shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                 </svg>
             </button>
 
-            <div class="flex flex-col items-center max-w-full max-h-full w-full h-full justify-center" id="lightboxContent">
-                <img id="lightboxImage" src="" alt="" class="max-w-full max-h-[80vh] object-contain hidden">
-                <video id="lightboxVideo" controls class="max-w-full max-h-[80vh] object-contain hidden">
-                    <source src="" type="video/mp4">
-                </video>
-                <div class="text-white text-center mt-4 bg-black bg-opacity-50 rounded-lg px-4 py-2">
-                    <h3 id="lightboxTitle" class="text-lg font-semibold"></h3>
-                    <p id="lightboxCounter" class="text-sm mt-1"></p>
+            <!-- Media Content -->
+            <div class="flex flex-col items-center justify-center w-full">
+
+                <!-- Fixed Container for Image/Video -->
+                <div
+                    class="flex items-center justify-center bg-black rounded-lg overflow-hidden w-[90vw] md:w-[80vw] h-[60vh] md:h-[70vh] max-w-5xl">
+                    <img id="lightboxImage" src="" alt="" class="max-w-full max-h-full object-contain hidden">
+                    <video id="lightboxVideo" controls class="max-w-full max-h-full object-contain hidden">
+                        <source src="" type="video/mp4">
+                    </video>
+                </div>
+
+                <!-- Media Info and Action Buttons -->
+                <div class="w-full max-w-md md:max-w-2xl mt-2 md:mt-6 bg-black bg-opacity-50 rounded-xl p-3 md:p-5">
+
+                    <!-- File type badge and title -->
+                    <div class="flex items-center justify-between mb-3 md:mb-4">
+                        <span id="lightboxBadge"
+                            class="px-2 md:px-3 py-1 md:py-1.5 rounded-full text-[10px] md:text-xs font-medium"></span>
+                        <h3 id="lightboxTitle"
+                            class="text-base md:text-xl font-semibold text-white truncate max-w-[150px] md:max-w-xs"></h3>
+                    </div>
+
+                    <!-- File details -->
+                    <div class="flex justify-between items-center text-xs md:text-sm text-gray-300 mb-3 md:mb-5">
+                        <span class="flex items-center">
+                            <svg class="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-1.5" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                </path>
+                            </svg>
+                            <span id="lightboxDate"></span>
+                        </span>
+                        <span class="flex items-center">
+                            <svg class="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-1.5" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M5 8h14M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8"></path>
+                            </svg>
+                            <span id="lightboxSize"></span>
+                        </span>
+                        <span id="lightboxCounter"
+                            class="bg-black bg-opacity-40 px-2 md:px-3 py-0.5 md:py-1 rounded-lg"></span>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex justify-center items-center gap-3 md:gap-4">
+                        <!-- Edit -->
+                        <button id="lightboxEditBtn" title="Edit"
+                            class="p-2 md:p-3 text-yellow-400 bg-black bg-opacity-40 rounded-xl hover:bg-yellow-500 hover:text-white transition-all duration-300 flex items-center justify-center hover:scale-110">
+                            <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
+                                </path>
+                            </svg>
+                        </button>
+
+                        <!-- Delete -->
+                        <button id="lightboxDeleteBtn" title="Delete"
+                            class="p-2 md:p-3 text-red-400 bg-black bg-opacity-40 rounded-xl hover:bg-red-500 hover:text-white transition-all duration-300 flex items-center justify-center hover:scale-110">
+                            <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                </path>
+                            </svg>
+                        </button>
+
+                        <!-- Download -->
+                        <a id="lightboxDownloadBtn" download title="Download"
+                            class="p-2 md:p-3 text-blue-400 bg-black bg-opacity-40 rounded-xl hover:bg-blue-500 hover:text-white transition-all duration-300 flex items-center justify-center hover:scale-110">
+                            <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                            </svg>
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
+
+
 
     <!-- Delete Confirmation Modal -->
     <div id="deleteModal"
@@ -169,7 +177,7 @@
             </div>
 
             <!-- Title -->
-            <h3 class="text-2xl font-bold text-center text-gray-800 mb-2">Delete File</h3>
+            <h3 class="text-xl md:text-2xl font-bold text-center text-gray-800 mb-2">Delete File</h3>
 
             <!-- Message -->
             <p id="deleteFileName" class="text-gray-600 text-center mb-6"></p>
@@ -267,6 +275,180 @@
 @endif
 
 <script>
+    let currentMediaIndex = 0;
+    let mediaItems = [];
+    let currentMediaType = '';
+    let lightboxAnimating = false;
+    let currentMediaId = null;
+
+    function openLightbox(src, title, extension, date, size, index = null, id = null) {
+        currentMediaId = id;
+        mediaItems = Array.from(document.querySelectorAll('[onclick*="openLightbox"]'));
+        currentMediaIndex = (index !== null) ? index : mediaItems.findIndex(item => item.getAttribute('onclick').includes(src.split('/').pop()));
+
+        // Determine media type
+        const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+        currentMediaType = imageExtensions.includes(extension.toLowerCase()) ? 'image' :
+            (extension.toLowerCase() === 'mp4' ? 'video' : 'other');
+
+        const lightboxImage = document.getElementById('lightboxImage');
+        const lightboxVideo = document.getElementById('lightboxVideo');
+        const lightboxModal = document.getElementById('lightboxModal');
+
+        // Set up action buttons
+        document.getElementById('lightboxEditBtn').setAttribute('onclick', `openEditModal(${id}, '${title.replace(/'/g, "\\'")}')`);
+        document.getElementById('lightboxDeleteBtn').setAttribute('onclick', `openDeleteModal(${id}, '${title.replace(/'/g, "\\'")}')`);
+        document.getElementById('lightboxDownloadBtn').setAttribute('href', src);
+        document.getElementById('lightboxDownloadBtn').setAttribute('download', title);
+
+        // Set file details
+        document.getElementById('lightboxTitle').textContent = title;
+        document.getElementById('lightboxDate').textContent = date;
+        document.getElementById('lightboxSize').textContent = size;
+        document.getElementById('lightboxCounter').textContent = `${currentMediaIndex + 1} / ${mediaItems.length}`;
+
+        // Set file type badge
+        const badge = document.getElementById('lightboxBadge');
+        badge.textContent = extension.toUpperCase();
+
+        if (currentMediaType === 'image') {
+            badge.className = 'px-3 py-1.5 rounded-full text-xs font-medium bg-blue-500/90 text-white';
+        } else if (currentMediaType === 'video') {
+            badge.className = 'px-3 py-1.5 rounded-full text-xs font-medium bg-purple-500/90 text-white';
+        } else {
+            badge.className = 'px-3 py-1.5 rounded-full text-xs font-medium bg-gray-600/90 text-white';
+        }
+
+        lightboxModal.classList.remove('hidden');
+        lightboxModal.style.opacity = '0';
+        setTimeout(() => {
+            lightboxModal.style.transition = 'opacity 0.3s ease';
+            lightboxModal.style.opacity = '1';
+
+            if (currentMediaType === 'image') {
+                lightboxImage.src = src;
+                lightboxImage.classList.remove('hidden');
+                lightboxVideo.classList.add('hidden');
+                lightboxVideo.pause();
+            } else if (currentMediaType === 'video') {
+                lightboxVideo.querySelector('source').src = src;
+                lightboxVideo.load();
+                lightboxVideo.classList.remove('hidden');
+                lightboxImage.classList.add('hidden');
+                lightboxVideo.play().catch(() => { });
+            } else {
+                // For other file types, we'll show a placeholder
+                lightboxImage.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iIzMzMyIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBkeT0iLjM1ZW0iIGZvbnQtc2l6ZT0iMTgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiPkZpbGUgVHlwZTwvdGV4dD48dGV4dCB4PSI1MCUiIHk9IjUwJSIgZHk9IjEuNWVtIiBmb250LXNpemU9IjI0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmIiBmb250LXdlaWdodD0iYm9sZCI+JyArIGV4dGVuc2lvbi50b1VwcGVyQ2FzZSgpICsgJzwvdGV4dD48L3N2Zz4=';
+                lightboxImage.classList.remove('hidden');
+                lightboxVideo.classList.add('hidden');
+            }
+
+            document.body.style.overflow = 'hidden';
+            document.addEventListener('keydown', handleKeyboardNavigation);
+        }, 10);
+    }
+
+    function closeLightbox() {
+        const lightboxModal = document.getElementById('lightboxModal');
+        const lightboxVideo = document.getElementById('lightboxVideo');
+
+        lightboxVideo.pause();
+        lightboxModal.style.transition = 'opacity 0.3s ease';
+        lightboxModal.style.opacity = '0';
+        setTimeout(() => {
+            lightboxModal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+            document.removeEventListener('keydown', handleKeyboardNavigation);
+        }, 300);
+    }
+
+    function navigateLightbox(direction) {
+        if (lightboxAnimating || mediaItems.length === 0) return;
+        lightboxAnimating = true;
+
+        const lightboxImage = document.getElementById('lightboxImage');
+        const lightboxVideo = document.getElementById('lightboxVideo');
+        const content = (currentMediaType === 'image' || currentMediaType === 'other') ? lightboxImage : lightboxVideo;
+
+        content.style.transition = 'opacity 0.2s ease';
+        content.style.opacity = '0';
+
+        setTimeout(() => {
+            currentMediaIndex = (currentMediaIndex + direction + mediaItems.length) % mediaItems.length;
+            const nextMedia = mediaItems[currentMediaIndex];
+            const match = nextMedia.getAttribute('onclick').match(/openLightbox\('([^']+)',\s*'([^']+)',\s*'([^']+)',\s*'([^']+)',\s*'([^']+)',\s*([^,)]+),\s*([^)]+)\)/);
+
+            if (match) {
+                const [, src, title, extension, date, size, index, id] = match;
+                currentMediaId = id;
+
+                // Determine media type
+                const imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+                currentMediaType = imageExtensions.includes(extension.toLowerCase()) ? 'image' :
+                    (extension.toLowerCase() === 'mp4' ? 'video' : 'other');
+
+                // Update action buttons for the new media
+                document.getElementById('lightboxEditBtn').setAttribute('onclick', `openEditModal(${id}, '${title.replace(/'/g, "\\'")}')`);
+                document.getElementById('lightboxDeleteBtn').setAttribute('onclick', `openDeleteModal(${id}, '${title.replace(/'/g, "\\'")}')`);
+                document.getElementById('lightboxDownloadBtn').setAttribute('href', src);
+                document.getElementById('lightboxDownloadBtn').setAttribute('download', title);
+
+                // Update file details
+                document.getElementById('lightboxTitle').textContent = title;
+                document.getElementById('lightboxDate').textContent = date;
+                document.getElementById('lightboxSize').textContent = size;
+                document.getElementById('lightboxCounter').textContent = `${currentMediaIndex + 1} / ${mediaItems.length}`;
+
+                // Update file type badge
+                const badge = document.getElementById('lightboxBadge');
+                badge.textContent = extension.toUpperCase();
+
+                if (currentMediaType === 'image') {
+                    badge.className = 'px-3 py-1.5 rounded-full text-xs font-medium bg-blue-500/90 text-white';
+                } else if (currentMediaType === 'video') {
+                    badge.className = 'px-3 py-1.5 rounded-full text-xs font-medium bg-purple-500/90 text-white';
+                } else {
+                    badge.className = 'px-3 py-1.5 rounded-full text-xs font-medium bg-gray-600/90 text-white';
+                }
+
+                if (currentMediaType === 'image') {
+                    lightboxImage.src = src;
+                    lightboxImage.classList.remove('hidden');
+                    lightboxVideo.classList.add('hidden');
+                    lightboxVideo.pause();
+                } else if (currentMediaType === 'video') {
+                    lightboxVideo.querySelector('source').src = src;
+                    lightboxVideo.load();
+                    lightboxVideo.classList.remove('hidden');
+                    lightboxImage.classList.add('hidden');
+                    lightboxVideo.play().catch(() => { });
+                } else {
+                    // For other file types, show a placeholder
+                    lightboxImage.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iIzMzMyIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBkeT0iLjM1ZW0iIGZvbnQtc2l6ZT0iMTgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmYiPkZpbGUgVHlwZTwvdGV4dD48dGV4dCB4PSI1MCUiIHk9IjUwJSIgZHk9IjEuNWVtIiBmb250LXNpemU9IjI0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmZmIiBmb250LXdlaWdodD0iYm9sZCI+JyArIGV4dGVuc2lvbi50b1VwcGVyQ2FzZSgpICsgJzwvdGV4dD48L3N2Zz4=';
+                    lightboxImage.classList.remove('hidden');
+                    lightboxVideo.classList.add('hidden');
+                }
+
+                setTimeout(() => {
+                    content.style.opacity = '1';
+                    lightboxAnimating = false;
+                }, 50);
+            } else {
+                lightboxAnimating = false;
+            }
+        }, 200);
+    }
+
+    function handleKeyboardNavigation(e) {
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') navigateLightbox(-1);
+        if (e.key === 'ArrowRight') navigateLightbox(1);
+    }
+
+    document.getElementById('lightboxModal').addEventListener('click', function (e) {
+        if (e.target === this) closeLightbox();
+    });
+
     function openDeleteModal(id, name) {
         const form = document.getElementById('deleteForm');
         form.action = `/media/${id}`; // set form action dynamically
@@ -293,156 +475,12 @@
     function closeEditModal() {
         document.getElementById('editModal').classList.add('hidden');
     }
-
-
-    let currentMediaIndex = 0;
-    let mediaItems = [];
-    let currentMediaType = '';
-    let lightboxAnimating = false;
-
-    function openLightbox(src, title, type, index = null) {
-        currentMediaType = type;
-        mediaItems = Array.from(document.querySelectorAll('[onclick*="openLightbox"]'));
-        currentMediaIndex = (index !== null) ? index : mediaItems.findIndex(item => item.getAttribute('onclick').includes(src.split('/').pop()));
-
-        const lightboxImage = document.getElementById('lightboxImage');
-        const lightboxVideo = document.getElementById('lightboxVideo');
-        const lightboxModal = document.getElementById('lightboxModal');
-
-        lightboxModal.classList.remove('hidden');
-        lightboxModal.style.opacity = '0';
-        setTimeout(() => {
-            lightboxModal.style.transition = 'opacity 0.3s ease';
-            lightboxModal.style.opacity = '1';
-
-            if (type === 'image') {
-                lightboxImage.src = src; lightboxImage.classList.remove('hidden');
-                lightboxVideo.classList.add('hidden'); lightboxVideo.pause();
-            } else {
-                lightboxVideo.querySelector('source').src = src; lightboxVideo.load();
-                lightboxVideo.classList.remove('hidden'); lightboxImage.classList.add('hidden');
-                lightboxVideo.play().catch(() => { });
-            }
-
-            document.getElementById('lightboxTitle').textContent = title;
-            document.getElementById('lightboxCounter').textContent = `${currentMediaIndex + 1} / ${mediaItems.length}`;
-            document.body.style.overflow = 'hidden';
-            document.addEventListener('keydown', handleKeyboardNavigation);
-        }, 10);
-    }
-
-    function closeLightbox() {
-        const lightboxModal = document.getElementById('lightboxModal');
-        const lightboxVideo = document.getElementById('lightboxVideo');
-
-        lightboxVideo.pause();
-        lightboxModal.style.transition = 'opacity 0.3s ease';
-        lightboxModal.style.opacity = '0';
-        setTimeout(() => {
-            lightboxModal.classList.add('hidden');
-            document.body.style.overflow = 'auto';
-            document.removeEventListener('keydown', handleKeyboardNavigation);
-        }, 300);
-    }
-
-    function navigateLightbox(direction) {
-        if (lightboxAnimating || mediaItems.length === 0) return;
-        lightboxAnimating = true;
-
-        const lightboxImage = document.getElementById('lightboxImage');
-        const lightboxVideo = document.getElementById('lightboxVideo');
-        const content = (currentMediaType === 'image') ? lightboxImage : lightboxVideo;
-
-        content.style.transition = 'opacity 0.2s ease';
-        content.style.opacity = '0';
-
-        setTimeout(() => {
-            currentMediaIndex = (currentMediaIndex + direction + mediaItems.length) % mediaItems.length;
-            const nextMedia = mediaItems[currentMediaIndex];
-            const match = nextMedia.getAttribute('onclick').match(/openLightbox\('([^']+)',\s*'([^']+)',\s*'([^']+)'/);
-
-            if (match) {
-                const [, src, title, type] = match;
-                currentMediaType = type;
-                document.getElementById('lightboxCounter').textContent = `${currentMediaIndex + 1} / ${mediaItems.length}`;
-                document.getElementById('lightboxTitle').textContent = title;
-
-                if (type === 'image') {
-                    lightboxImage.src = src; lightboxImage.classList.remove('hidden');
-                    lightboxVideo.classList.add('hidden'); lightboxVideo.pause();
-                } else {
-                    lightboxVideo.querySelector('source').src = src; lightboxVideo.load();
-                    lightboxVideo.classList.remove('hidden'); lightboxImage.classList.add('hidden');
-                    lightboxVideo.play().catch(() => { });
-                }
-
-                setTimeout(() => { content.style.opacity = '1'; lightboxAnimating = false; }, 50);
-            } else { lightboxAnimating = false; }
-        }, 200);
-    }
-
-    function handleKeyboardNavigation(e) {
-        if (e.key === 'Escape') closeLightbox();
-        if (e.key === 'ArrowLeft') navigateLightbox(-1);
-        if (e.key === 'ArrowRight') navigateLightbox(1);
-    }
-
-    document.getElementById('lightboxModal').addEventListener('click', function (e) {
-        if (e.target === this) closeLightbox();
-    });
-    let currentPage = 1;
-
-    function loadNextPageMedia() {
-        currentPage++; // next page number
-        fetch(`/media?page=${currentPage}`) // your route must return JSON
-            .then(res => res.json())
-            .then(data => {
-                if (data.length === 0) {
-                    alert("No more media available.");
-                    return;
-                }
-
-                data.forEach(item => {
-                    mediaItems.push({
-                        src: item.path,
-                        title: item.name,
-                        type: item.type // image or video
-                    });
-                });
-
-                // Automatically navigate to the first new item
-                currentMediaIndex++;
-                showLightboxMedia(mediaItems[currentMediaIndex]);
-            })
-            .catch(err => console.error(err));
-    }
-
-    function showLightboxMedia(item) {
-        const lightboxImage = document.getElementById('lightboxImage');
-        const lightboxVideo = document.getElementById('lightboxVideo');
-
-        if (item.type === 'image') {
-            lightboxImage.src = item.src;
-            lightboxImage.classList.remove('hidden');
-            lightboxVideo.classList.add('hidden');
-            lightboxVideo.pause();
-        } else {
-            lightboxVideo.querySelector('source').src = item.src;
-            lightboxVideo.load();
-            lightboxVideo.classList.remove('hidden');
-            lightboxImage.classList.add('hidden');
-            lightboxVideo.play().catch(() => { });
-        }
-
-        document.getElementById('lightboxTitle').textContent = item.title;
-        document.getElementById('lightboxCounter').textContent = `${currentMediaIndex + 1} / ${mediaItems.length}`;
-    }
-
 </script>
 
 <style>
     .media-card {
         transition: transform 0.3s ease, box-shadow 0.3s ease;
+
     }
 
     #lightboxModal {

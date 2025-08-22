@@ -133,7 +133,7 @@ class MediaController extends Controller
                 $q->whereYear('created_at', $year);
             })
             ->orderBy('created_at', 'desc')
-            ->paginate(15)
+            ->paginate(60)
             ->withQueryString();
 
         // Correct counts (filtered by user_id as well for accuracy)
@@ -158,9 +158,10 @@ class MediaController extends Controller
     {
         $media = Media::findOrFail($id);
 
-        if (Storage::exists('public/' . $media->path)) {
-            Storage::delete('public/' . $media->path);
+        if (Storage::disk('public')->exists($media->path)) {
+            Storage::disk('public')->delete($media->path);
         }
+
 
         $media->delete();
 

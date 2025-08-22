@@ -165,11 +165,11 @@
 
             if (files.length === 0) {
                 selectionPreview.innerHTML = `
-                            <div class="empty-state">
-                                <i class="fas fa-images"></i>
-                                <p>No media selected</p>
-                            </div>
-                        `;
+                                <div class="empty-state">
+                                    <i class="fas fa-images"></i>
+                                    <p>No media selected</p>
+                                </div>
+                            `;
                 cancelBtn.classList.add('hidden');
                 return;
             }
@@ -187,14 +187,14 @@
                         thumbHTML = `<img src="${e.target.result}" class="preview-thumb" alt="${file.name}">`;
                     } else if (file.type.startsWith('video/')) {
                         thumbHTML = `
-                                    <div class="preview-thumb relative">
-                                        <video class="w-full h-full object-cover rounded">
-                                            <source src="${e.target.result}" type="${file.type}">
-                                        </video>
-                                        <div class="absolute inset-0 flex items-center justify-center">
-                                            <i class="fas fa-play-circle text-white text-2xl"></i>
-                                        </div>
-                                    </div>`;
+                                        <div class="preview-thumb relative">
+                                            <video class="w-full h-full object-cover rounded">
+                                                <source src="${e.target.result}" type="${file.type}">
+                                            </video>
+                                            <div class="absolute inset-0 flex items-center justify-center">
+                                                <i class="fas fa-play-circle text-white text-2xl"></i>
+                                            </div>
+                                        </div>`;
                     } else {
                         thumbHTML = `<div class="preview-thumb bg-gray-200 rounded flex items-center justify-center"><i class="fas fa-file text-2xl text-gray-500"></i></div>`;
                     }
@@ -308,6 +308,11 @@
 
         // Check for duplicate files via AJAX
         function checkForDuplicates() {
+            const btn = document.getElementById('uploadBtn');
+            btn.disabled = true;
+            btn.style.opacity = '0.5'; // makes it look disabled
+            btn.style.cursor = 'not-allowed';
+   
             progressContainer.classList.remove('hidden');
             progressBar.style.width = '0%';
             progressPercent.textContent = '0%';
@@ -351,9 +356,9 @@
                 const duplicateItem = document.createElement('div');
                 duplicateItem.className = 'duplicate-item';
                 duplicateItem.innerHTML = `
-                            <i class="fas fa-exclamation-triangle"></i>
-                            <span>${file}</span>
-                        `;
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>${file}</span>
+                            `;
                 duplicateList.appendChild(duplicateItem);
             });
 
@@ -368,6 +373,9 @@
 
         // Start the upload process
         function startUpload() {
+            selectionPreview.style.display = 'none';
+
+        
             progressContainer.classList.remove('hidden');
             progressBar.style.width = '0%';
             progressPercent.textContent = '0%';
